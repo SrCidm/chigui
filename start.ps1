@@ -17,8 +17,8 @@ Write-Host ""
 # Frontend
 Write-Host "[2/2] Starting Next.js Frontend..." -ForegroundColor Blue
 Set-Location ..\frontend
-npm install --silent
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "npm run dev"
+bun install
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "bun run dev"
 Write-Host "✓ Frontend running at http://localhost:3000" -ForegroundColor Green
 Write-Host ""
 

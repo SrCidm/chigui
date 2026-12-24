@@ -1,72 +1,65 @@
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
-from typing import List, Optional
+import base64
+import binascii
 import logging
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from app.core.config import settings
+from app.core.limits import Limiter
 from app.core.security import get_current_user
-from app.services.gemini import get_gemini_response
+from app.services.gemini import stream_reply
 
 router = APIRouter()
-logger = logging.getLogger(__name__)
+log = logging.getLogger(__name__)
+limiter = Limiter(settings.RATE_LIMIT_PER_MINUTE, settings.RATE_LIMIT_PER_DAY)
 
-class Message(BaseModel):
-    role: str
-    text: str
-    image: Optional[str] = None  # Base64 image data
+
+class Turn(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(max_length=1200)
+
 
 class ChatRequest(BaseModel):
-    messages: List[Message]
-    level: str = "beginner"
+    text: str = Field(min_length=1, max_length=1200)
+    history: list[Turn] = Field(default=[], max_length=12)
+    level: Literal["beginner", "intermediate", "advanced"] = "beginner"
+    dialect: Literal["spain", "mexico", "neutral"] = "spain"
+    facts: str = Field(default="", max_length=1500)
+    image: str | None = Field(default=None, max_length=2_800_000)  # about 2 MB of JPEG
 
-@router.post("/chat")
-async def chat_endpoint(
-    request: ChatRequest,
-    current_user: dict = Depends(get_current_user)
-):
-    """
-    Chat with Chigui AI - Supports text and images
-    """
+
+def decode_image(data: str) -> bytes:
     try:
-        # Convert messages to Gemini format
-        gemini_messages = []
-        
-        for msg in request.messages:
-            if msg.image:
-                # Message with image (Gemini Vision)
-                # Extract base64 data (remove data:image/jpeg;base64, prefix if present)
-                image_data = msg.image
-                if "," in image_data:
-                    image_data = image_data.split(",")[1]
-                
-                gemini_messages.append({
-                    "role": msg.role,
-                    "parts": [
-                        {"text": msg.text},
-                        {
-                            "inline_data": {
-                                "mime_type": "image/jpeg",
-                                "data": image_data
-                            }
-                        }
-                    ]
-                })
-            else:
-                # Text-only message
-                gemini_messages.append({
-                    "role": msg.role,
-                    "parts": [{"text": msg.text}]
-                })
-        
-        # Get response from Gemini
-        response = await get_gemini_response(gemini_messages, request.level)
-        
-        return {"reply": response}
-    
-    except Exception as e:
-        logger.error(f"Chat error: {str(e)}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raw = base64.b64decode(data.split(",", 1)[-1], validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(422, "That image can't be read.") from None
+    if not raw.startswith(b"\xff\xd8\xff"):
+        raise HTTPException(422, "Send the image as JPEG.")
+    return raw
 
 
-@router.get("/health")
-async def health_check():
-    """Health check endpoint"""
-    return {"status": "ok", "service": "chigui-chat"}
+@router.post("/chat/stream")
+async def chat_stream(req: ChatRequest, user: dict = Depends(get_current_user)):
+    """Streams plain text. The first piece is fetched before answering, so a dead model gives a 502 instead of an empty 200."""
+    image = decode_image(req.image) if req.image else None
+    if not limiter.allow(user["uid"]):
+        raise HTTPException(429, "Too many questions. Wait a minute.")
+    pieces = stream_reply(req.text, [t.model_dump() for t in req.history], req.level, req.dialect, req.facts, image)
+    try:
+        first = await anext(pieces)
+    except Exception as e:  # StopAsyncIteration included: an empty answer is a failure too
+        log.error("model failed: %s", type(e).__name__)
+        raise HTTPException(502, "The model didn't answer.") from None
+
+    async def body():
+        yield first
+        try:
+            async for p in pieces:
+                yield p
+        except Exception as e:
+            log.error("stream cut: %s", type(e).__name__)
+
+    return StreamingResponse(body(), media_type="text/plain; charset=utf-8", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})

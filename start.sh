@@ -23,8 +23,8 @@ echo ""
 # Frontend
 echo -e "${BLUE}[2/2] Starting Next.js Frontend...${NC}"
 cd ../frontend
-npm install --silent
-npm run dev &
+bun install
+bun run dev &
 FRONTEND_PID=$!
 echo -e "${GREEN}✓ Frontend running at http://localhost:3000${NC}"
 echo ""

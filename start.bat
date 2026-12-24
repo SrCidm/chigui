@@ -16,8 +16,8 @@ echo.
 :: Frontend
 echo [2/2] Starting Next.js Frontend...
 cd ..\frontend
-call npm install --silent
-start cmd /k "npm run dev"
+call bun install
+start cmd /k "bun run dev"
 echo ✓ Frontend running at http://localhost:3000
 echo.
 

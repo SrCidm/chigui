@@ -37,3 +37,5 @@ Thumbs.db
 .idea/
 *.swp
 .firebase/
+*.tsbuildinfo
+frontend/demo-dist/

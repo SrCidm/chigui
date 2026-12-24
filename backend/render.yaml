@@ -1,9 +1,16 @@
 services:
   - type: web
     name: chigui-api
-    runtime: python-3.11
+    runtime: python
+    rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
       - key: APP_ENV
         value: production
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: FIREBASE_PROJECT_ID, sync: false }
+      - { key: FIREBASE_PRIVATE_KEY, sync: false }
+      - { key: FIREBASE_CLIENT_EMAIL, sync: false }
+      - { key: ALLOWED_ORIGINS, sync: false }
