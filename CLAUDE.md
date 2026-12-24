@@ -10,6 +10,7 @@ Pocket translator for 11 languages, photo reader and Spanish tutor. The interfac
   - `respond.ts` decides what the learner wants. `confident: false` means "another brain may try".
   - `compose.ts` builds sentences and returns null unless it understood every word.
   - `correct.ts` fixes learner mistakes. `conjugate.ts` has verbs. `review.ts` has spaced repetition.
+  - `numbers.ts` writes any number up to 999,999.
   - `data/` holds the content: `lexicon.ts`, `phrases.ts`, `grammar.ts`, `scenes.ts`.
 - `frontend/src/world/`: any language. `ask.ts` understands the question and picks the direction, `langs.ts` detects the language, `signs.ts` and `words.ts` hold what translators get wrong, `explain.ts` says what a photo shows.
 - `frontend/src/photo/ocr.ts`: reads text in photos with PP-OCRv6 tiny. Plain pixels in, lines and boxes out.

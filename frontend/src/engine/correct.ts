@@ -34,15 +34,19 @@ const RULES: Rule[] = [
   [b("de el(?= (?!que|Salvador)[\\p{L}])"), "del", "De and el always merge: del. Not with él, meaning him."],
   [b("a el(?= [\\p{L}])"), "al", "A and el always merge: al."],
   [b("en (lunes|martes|miércoles|jueves|viernes|sábado|domingo)"), (_, d) => `el ${d}`, "Days take el, not en."],
-  [b("(busco|buscar|espero|esperar|pido|pedir|busca|esperando|buscando) (?:para|por) (el|la|los|las|un|una|mi|mis)"), (_, v, d) => `${v} ${d}`, "Buscar, esperar and pedir already include the for."],
+  [b("(busco|buscar|buscas|busca|buscamos|buscan|buscando) (?:para|por) (un|una)"), (_, v, d) => `${v} ${d}`, "Buscar already includes the for."],
+  [b("(espero|esperar|esperas|espera|esperamos|esperan|esperando) (?:para|por) (el|la|un|una) (autobús|tren|metro|taxi|avión|respuesta)"), (_, v, d, n) => `${v} ${d} ${n}`, "Esperar already includes the for."],
   [b("(voy|vas|va|vamos|vais|van) (comer|beber|dormir|trabajar|estudiar|salir|comprar|hacer|ver|bailar|jugar|viajar|cocinar|leer|escribir|hablar|ir)"), (_, v, i) => `${v} a ${i}`, "Going to do something is ir a plus infinitive."],
   [b("soy (en|aquí|aqui)"), (_, x) => `estoy ${x === "aqui" ? "aquí" : x}`, "Where you are takes estar."],
-  [b("estoy de (?!acuerdo|vacaciones|pie|broma|viaje|vuelta|baja|resaca|paso|fiesta|moda|suerte|camino|buen|mal|puta)(\\p{Lu}[\\p{L}]+|[\\p{L}]+$)"), (_, x) => `soy de ${x}`, "Origin takes ser."],
+  // Capital letter only: "estoy de prácticas", "de guardia" or "de exámenes" are right
+  [/(?<!\p{L})([Ee])stoy de (\p{Lu}\p{L}+)(?!\p{L})/gu, (_, e, x) => `${e === "E" ? "S" : "s"}oy de ${x}`, "Origin takes ser."],
   [b("estoy (?:un |una )?(profesora?|estudiante|médic[oa]|abogad[oa]|ingenier[oa]|camarer[oa]|programadora?|diseñadora?)"), (_, x) => `soy ${x}`, "Your job takes ser, and no un or una."],
   [b("soy (?:un|una) (profesora?|estudiante|médic[oa]|abogad[oa]|ingenier[oa]|camarer[oa]|programadora?|diseñadora?)(?= *[.,!]|$)"), (_, x) => `soy ${x}`, "Jobs go without un or una, unless you add a description: soy un profesor horrible."],
   [b("soy (cansad[oa]|enferm[oa]|perdid[oa]|ocupad[oa]|preocupad[oa]|enfadad[oa]|content[oa]|borrach[oa]|triste|nervios[oa])"), (_, x) => `estoy ${x}`, "How you feel right now takes estar."],
   [b("puedo tener (un|una|el|la)"), (_, d) => `¿me pones ${d}`, "Understood, but it's English word for word. At a bar: ¿me pones…? in Spain, ¿me da…? in Latin America."],
 ];
+/** Verb forms that are far more often another word: "tú como siempre", "yo nada sé", "él para mí". */
+const NOT_ONLY_VERBS = new Set("como para sobre entre nada bajo fuera cuenta casa cerca".split(" "));
 const QW: Record<string, string> = { como: "cómo", que: "qué", donde: "dónde", cuando: "cuándo", cuanto: "cuánto", cuantos: "cuántos", cuantas: "cuántas", quien: "quién", cual: "cuál" };
 const nouns = new Map(WORDS.filter((w) => w.noun && !w.es.includes(" ")).map((w) => [w.es, w]));
 const adjs = new Set(WORDS.filter((w) => /^[se]$/.test(w.kind) && w.es.endsWith("o")).map((w) => w.es));
@@ -69,6 +73,7 @@ export function correct(input: string): { fixed: string; fixes: Fix[] } {
   // 4. Subject and verb
   // (skips "ella y yo vamos", where the subject is plural)
   swap(/(?<!\p{L})(?<!(?:^|\s)(?:y|e|o|ni|yo que) )(yo|tú|él|ella|nosotros|nosotras|vosotros|ellos|ellas|usted|ustedes) (no )?(\p{L}+)(?!\p{L})/giu, (all, p, no, w) => {
+    if (NOT_ONLY_VERBS.has(w.toLowerCase())) return null;
     const person = PRON[p.toLowerCase()], inf = findVerb(w);
     if (inf && !inf.reflexive && loose(inf.inf) === loose(w)) return `${p} ${no ?? ""}${conjugate(inf, /(?<!\p{L})(ayer|anoche|la semana pasada)(?!\p{L})/iu.test(input) ? "preterite" : "present")[person]}`;
     const hits = whichForm(w).filter((h) => h.form === w.toLowerCase());

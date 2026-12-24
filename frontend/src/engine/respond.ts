@@ -4,6 +4,7 @@ import { correct, looksSpanish } from "./correct";
 import { TOPICS } from "./data/grammar";
 import { SCENES } from "./data/scenes";
 import { findPhraseEn, findPhraseEs, findWordEn, findWordEs, PHRASES, related, variant, withArticle, type Phrase, type Word } from "./lookup";
+import { spanishNumber } from "./numbers";
 import { cap, loose, norm } from "./text";
 import type { Block, Ctx, Reply } from "./types";
 
@@ -162,7 +163,9 @@ export function respond(input: string, c: Ctx): Reply {
   if ((m = q.match(/^(?:so |ok |hey |chigui,? )?(?:how (?:do|would|can|to|should) ?(?:i|you|we|they)? ?(?:say|translate|ask for|write|order(?= (?:an?|some|the|two) ))|what(?:'s| is) the (?:spanish|word|spanish word) for|(?:say|translate)|spanish for|como se dice|cómo se dice)\s*:?\s+(.+)$/i))) {
     const x = m[1].replace(/\s*(,?\s*(?:in|to|into|en) (?:casual |mexican |spain'?s? )?(?:spanish|español|espanol)(?: from spain)?)\s*(\?*)$/i, "$2").trim();
     if (looksSpanish(x) && !findPhraseEn(x)) { const y = meaning(x.replace(/[?"“”]/g, ""), c); if (y) return y; }
+    const num = spanishNumber(x); if (num) return yes({ t: "say", es: num, en: x.replace(/\?+$/, "") });
     r = toSpanish(x, c); if (r) return r;
+    const list = TOPICS.find((y) => y.list && y.match.test(norm(x))); if (list) return yes(...list.blocks);
     return fallback(x, c, true);
   }
   // Meaning

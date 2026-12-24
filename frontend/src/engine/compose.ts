@@ -98,6 +98,8 @@ export function compose(src: string): { es: string; note?: string } | null {
   const out = (es: string, q = false, note?: string) => ({ es: q ? cap(`¿${es}${time}?`).replace("¿" + es[0], "¿" + es[0].toUpperCase()) : cap(es + time) + ".", note });
   let m: RegExpMatchArray | null;
 
+  const name = src.match(/^\s*my name(?: is|'s|’s) (\p{L}[\p{L}'’-]*(?: \p{L}[\p{L}'’-]*){0,2})\s*[.!]*\s*$/iu);
+  if (name) return { es: `Me llamo ${name[1].replace(/(^| )\p{L}/gu, (c) => c.toUpperCase())}.`, note: "Word for word: I call myself. Mi nombre es works too, but sounds more formal." };
   if ((m = s.match(/^where (is|are) (.+)$/))) { const np = nounPhrase(m[2]); return np && np.definite ? out(`dónde ${np.pl ? "están" : "está"} ${np.es}`, true) : null; }
   if ((m = s.match(/^(?:is|are) there (.+)$/))) { const np = nounPhrase(m[1].replace(/^any /, "")); return np ? out(`hay ${np.es}`, true) : null; }
   if ((m = s.match(/^there (?:is|are) (.+)$/))) { const np = nounPhrase(m[1]); return np && !np.definite ? out(`hay ${np.es}`) : null; }

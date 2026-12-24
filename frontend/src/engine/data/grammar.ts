@@ -1,9 +1,12 @@
 import type { Block } from "../types";
 
-export interface Topic { id: string; title: string; match: RegExp; blocks: Block[] }
+export interface Topic { id: string; title: string; match: RegExp; blocks: Block[]; /** Vocabulary list: also answers "how do I say the days of the week". */ list?: true }
 
 const t = (v: string): Block => ({ t: "text", v });
 const say = (es: string, en: string): Block => ({ t: "say", es, en });
+
+/** The bare name of a list, or a request for it. Never a sentence that merely contains the word. */
+const list = (names: string) => new RegExp(`^(?:(?:what are|list|tell me|teach me|give me|show me|learn) )?(?:all )?(?:the |some |basic )*(?:spanish )?(?:${names})(?: (?:in|en) (?:spanish|espanol))?$`);
 
 /** `match` runs against the normalised question (lower case, no accents or punctuation). */
 export const TOPICS: Topic[] = [
@@ -97,5 +100,25 @@ export const TOPICS: Topic[] = [
     say("Son las tres y media.", "It's half past three."),
     say("Son las ocho menos cuarto.", "It's a quarter to eight."),
     say("Quedamos a las nueve.", "Let's meet at nine."),
+  ]},
+  { id: "numbers", list: true, title: "Numbers", match: new RegExp(`${list("numbers|numeros|numbers (?:from )?(?:1|one) to (?:10|ten|20|twenty|100)").source}|^(?:how (?:do (?:i|you)|to) |teach me (?:how )?to )?count(?:ing)?(?: (?:from (?:1|one) )?to (?:10|ten|20|twenty|100|a hundred))?(?: in spanish)?$`), blocks: [
+    { t: "table", title: "1 to 10", rows: [["uno", "1"], ["dos", "2"], ["tres", "3"], ["cuatro", "4"], ["cinco", "5"], ["seis", "6"], ["siete", "7"], ["ocho", "8"], ["nueve", "9"], ["diez", "10"]] },
+    { t: "table", title: "11 to 20", rows: [["once", "11"], ["doce", "12"], ["trece", "13"], ["catorce", "14"], ["quince", "15"], ["dieciséis", "16"], ["diecisiete", "17"], ["dieciocho", "18"], ["diecinueve", "19"], ["veinte", "20"]] },
+    t("From 21 to 29 it's one word: veintiuno. From 31 on, three: treinta y uno. Before a noun, uno shortens: un café, veintiún años."),
+    t("Any other number, just ask: how do I say 47?"),
+  ]},
+  { id: "days", list: true, title: "Days of the week", match: list("days(?: of the week)?|weekdays|dias de la semana"), blocks: [
+    { t: "table", rows: [["lunes", "Monday"], ["martes", "Tuesday"], ["miércoles", "Wednesday"], ["jueves", "Thursday"], ["viernes", "Friday"], ["sábado", "Saturday"], ["domingo", "Sunday"]] },
+    t("No capital letter, and no en: on Monday is el lunes, on Mondays is los lunes."),
+    say("Nos vemos el viernes.", "See you on Friday."),
+  ]},
+  { id: "months", list: true, title: "Months and seasons", match: list("months(?: of the year)?|seasons(?: of the year)?|months and seasons|meses(?: del ano)?|estaciones del ano"), blocks: [
+    { t: "table", title: "Months", rows: [["enero", "January"], ["febrero", "February"], ["marzo", "March"], ["abril", "April"], ["mayo", "May"], ["junio", "June"], ["julio", "July"], ["agosto", "August"], ["septiembre", "September"], ["octubre", "October"], ["noviembre", "November"], ["diciembre", "December"]] },
+    { t: "table", title: "Seasons", rows: [["la primavera", "spring"], ["el verano", "summer"], ["el otoño", "autumn, fall"], ["el invierno", "winter"]] },
+    t("Months go without a capital letter. Dates take de twice: el 3 de mayo de 2026."),
+  ]},
+  { id: "colours", list: true, title: "Colours", match: list("colou?rs|colores"), blocks: [
+    { t: "table", rows: [["rojo", "red"], ["azul", "blue"], ["verde", "green"], ["amarillo", "yellow"], ["negro", "black"], ["blanco", "white"], ["gris", "grey"], ["marrón", "brown"], ["naranja", "orange"], ["rosa", "pink"], ["morado", "purple"]] },
+    t("They go after the noun, and the ones in -o change with it: un coche rojo, una camisa roja. In Mexico, brown is usually café."),
   ]},
 ];

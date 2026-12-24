@@ -36,7 +36,8 @@ for (const w of WORDS) {
   wordEs.set(k, [...(wordEs.get(k) ?? []), w]);
 }
 
-export const plural = (es: string) => (/[sx]$/.test(es) && !/[áéíóú]s$/.test(es) ? es
+export const plural = (es: string) => (/^[^aeiouáéíóú]*[aeiou]s$/.test(es) ? es + "es" // one syllable: mes, meses
+  : /[sx]$/.test(es) && !/[áéíóú]s$/.test(es) ? es
   : /z$/.test(es) ? es.slice(0, -1) + "ces" : /[aeiouáéó]$/.test(es) ? es + "s"
   : /[áéíóú]n$/.test(es) ? es.slice(0, -2) + ({ á: "a", é: "e", í: "i", ó: "o", ú: "u" } as Record<string, string>)[es.at(-2)!] + "nes"
   : /[áéíóú]s$/.test(es) ? es.slice(0, -2) + ({ á: "a", é: "e", í: "i", ó: "o", ú: "u" } as Record<string, string>)[es.at(-2)!] + "ses" : es + "es");
