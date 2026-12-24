@@ -1,36 +1,18 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/fredoka/index.css";
+import "@fontsource/atkinson-hyperlegible/latin-400.css";
+import "@fontsource/atkinson-hyperlegible/latin-700.css";
 import "./globals.css";
-import { AppProvider } from "@/contexts/AppContext";
 
 export const metadata: Metadata = {
-  title: "Chigui — Learn Spanish",
-  description: "AI-powered Spanish tutor. Learn from any language — English, French, German, Portuguese, Italian, Chinese, Japanese, Arabic, and more!",
+  title: "Chigui: learn Spanish",
+  description: "Spanish the way people really say it. Ask, get corrected, practise real scenes. Works without internet and without an account.",
   manifest: "/manifest.json",
+  icons: { icon: "/icons/favicon-96x96.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Chigui", statusBarStyle: "black-translucent" },
 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#0e5a58" };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="theme-color" content="#1F2937" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-      </head>
-      <body className="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-white min-h-screen">
-        <AppProvider>
-          {children}
-        </AppProvider>
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en" suppressHydrationWarning><body>{children}</body></html>;
 }

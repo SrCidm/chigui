@@ -1,30 +1,21 @@
 @echo off
-echo 🐾 Starting Chigui Development Servers...
-echo.
+rem Starts the app. Add "all" to start the optional cloud backend too: start.bat all
+chcp 65001 >nul
+cd /d "%~dp0"
 
-:: Backend
-echo [1/2] Starting FastAPI Backend...
-cd backend
-python -m venv venv
-call venv\Scripts\activate
-pip install -q -r requirements.txt
-start cmd /k "uvicorn app.main:app --reload --port 8000"
-echo ✓ Backend running at http://localhost:8000
-echo   API Docs: http://localhost:8000/docs
-echo.
+where bun >nul 2>nul || (echo Bun is missing. Install it from https://bun.sh & pause & exit /b 1)
 
-:: Frontend
-echo [2/2] Starting Next.js Frontend...
-cd ..\frontend
-call npm install --silent
-start cmd /k "npm run dev"
-echo ✓ Frontend running at http://localhost:3000
-echo.
+if /i not "%~1"=="all" goto app
+if not exist backend\.env (echo backend\.env is missing. Copy backend\.env.example and fill it in. & pause & exit /b 1)
+set "PY=python"
+where py >nul 2>nul && set "PY=py -3"
+if not exist backend\venv %PY% -m venv backend\venv || (echo Python 3.11 or newer is missing. & pause & exit /b 1)
+backend\venv\Scripts\python -m pip install -q -r backend\requirements.txt || (pause & exit /b 1)
+start "Chigui API" /d "%~dp0backend" cmd /k "venv\Scripts\python -m uvicorn app.main:app --reload --port 8000"
+echo API: http://localhost:8000/docs
 
-echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-echo 🚀 Chigui is ready!
-echo    Frontend: http://localhost:3000
-echo    Backend:  http://localhost:8000/docs
-echo ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-pause
+:app
+cd frontend
+call bun install || (pause & exit /b 1)
+echo App: http://localhost:3000
+call bun run dev

@@ -1,7 +1,64 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+/* River water, capybara fur, one yuzu. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3faf8, #0a3234); --card: light-dark(#ffffff, #114447); --ink: light-dark(#0b2d2f, #eaf6f2); --soft: light-dark(#466466, #a9c8c4);
+  --line: light-dark(#c9dfda, #24595b); --river: light-dark(#0e5a58, #062527); --me: light-dark(#0e5a58, #1b7672); --yuzu: #ffc93c; --phones: light-dark(#0b2d2f, #f3f7f4); --bad: light-dark(#a8321a, #ffb39d); --good: light-dark(#1c6b3f, #9be3b4);
 }
+:root[data-theme="light"] { color-scheme: light } :root[data-theme="dark"] { color-scheme: dark }
+* { box-sizing: border-box; min-width: 0 }
+html, body { height: 100%; margin: 0 }
+body { background: var(--bg); color: var(--ink); font: 17px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif; overflow: hidden }
+button, input, select { font: inherit; color: inherit } button { cursor: pointer; border: 0; background: none }
+button:disabled { cursor: default; opacity: .6 }
+:focus-visible { outline: 3px solid var(--yuzu); outline-offset: 2px }
+h1, h2, .logo, .ask, .es { font-family: "Fredoka Variable", "Atkinson Hyperlegible", sans-serif; line-height: 1.15; text-wrap: balance }
+h1 { font-size: clamp(30px, 6vw, 46px); font-weight: 600; margin: 0 0 10px } h2 { font-size: 22px; font-weight: 600; margin: 36px 0 8px } p { margin: 0 0 10px }
+
+.app { height: 100dvh; display: flex; flex-direction: column }
+header { background: var(--river); color: #fff; display: flex; align-items: center; gap: 8px 20px; padding: calc(8px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left)); flex-wrap: wrap }
+.logo { font-size: 26px; font-weight: 600 } nav { display: flex; gap: 4px }
+nav button { min-height: 44px; padding: 0 14px; border-radius: 22px; color: #d5ebe7 } nav button[aria-current] { background: #fff; color: #0b2d2f; font-weight: 700 }
+.count { background: var(--yuzu); color: #2a1c00; border-radius: 10px; padding: 1px 7px; margin-left: 6px; font-size: 14px; font-weight: 700 } .run { margin-left: auto; font-size: 15px }
+
+main { flex: 1; overflow-y: auto; overscroll-behavior: contain } .log, .page { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px }
+.chat { padding-bottom: 96px } .msg.me { scroll-margin-top: 16px } .end { height: 8px }
+.hello { padding-top: 4vh } .hello p { font-size: 19px; max-width: 34em; color: var(--soft) }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center } .opts { margin-top: 14px }
+.chip { min-height: 44px; padding: 8px 16px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); display: inline-flex; align-items: center; gap: 8px; text-align: left }
+.chip:hover:not(:disabled) { border-color: currentColor }
+.main { min-height: 48px; padding: 8px 22px; border-radius: 24px; background: var(--yuzu); color: #2a1c00; font-weight: 700 }
+.link { text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0; color: var(--soft) }
+.msg { margin: 0 0 26px } .msg.me { margin: 34px 0 14px auto; width: fit-content; max-width: 85%; background: var(--me); color: #fff; border-radius: 20px 20px 4px 20px; padding: 10px 16px } .me p { margin: 0; overflow-wrap: anywhere }
+.txt { white-space: pre-line; max-width: 62ch } .es { font-size: 27px; font-weight: 500; margin: 0 0 4px; overflow-wrap: anywhere } .en { color: var(--soft); margin: 0 0 10px }
+.say { margin: 14px 0 18px } .src, .wait { color: var(--soft); font-size: 15px }
+.fix { margin: 12px 0; padding: 12px 16px; background: var(--card); border-radius: 14px } .fix p { margin: 0 } .fix p:first-child { font-size: 20px; margin-bottom: 4px }
+del { color: var(--bad); text-decoration-thickness: 2px; margin-right: 8px } ins { color: var(--good); text-decoration: none; font-weight: 700 }
+table { border-collapse: collapse; margin: 14px 0; width: 100%; max-width: 520px } caption { text-align: left; font-weight: 700; padding-bottom: 6px }
+th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere } th { font-weight: 400; width: 46%; color: var(--soft) } td { font-weight: 700 }
+
+.water { position: relative; background: var(--river); color: #fff; padding: 6px max(16px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) }
+.wave { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: 14px; fill: var(--river); pointer-events: none }
+.capy { position: absolute; right: max(16px, calc(50% - 370px)); bottom: calc(100% - 1px); width: 128px; pointer-events: none } .bob { animation: bob 5s ease-in-out infinite } .busy .bob { animation-duration: 1.2s }
+@keyframes bob { 50% { transform: translateY(5px) } }
+.water form { position: relative; max-width: 760px; margin: 0 auto } .bar { display: flex; gap: 6px; align-items: center; background: #fff; color: #0b2d2f; border-radius: 28px; padding: 5px }
+.bar:focus-within { outline: 3px solid var(--yuzu); outline-offset: 2px } .bar #say { flex: 1; border: 0; background: none; min-height: 46px; padding: 0 12px; outline: 0 } #say::placeholder { color: #55706f }
+.send { background: var(--yuzu); color: #2a1c00; font-weight: 700; border-radius: 23px; min-height: 46px; padding: 0 20px } .send:disabled { opacity: 1; background: #dcebe7; color: #46615f }
+.ico { width: 46px; height: 46px; border-radius: 23px; display: grid; place-items: center; flex: none; cursor: pointer; padding: 0 } .ico:hover { background: #e3f0ed } .ico.on { background: #c6401f; color: #fff } .ico.lang { width: 40px; font-weight: 700; font-size: 15px } .ico input, .file input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.scene { display: flex; gap: 14px; align-items: center; margin: 0 0 6px; padding-right: 120px } .scene button { text-decoration: underline; min-height: 44px; padding: 0 } .scene img { height: 52px; border-radius: 8px }
+
+.scenes { list-style: none; padding: 0; margin: 20px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px }
+.scenes button { width: 100%; height: 100%; text-align: left; background: var(--me); color: #fff; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 4px } .scenes b { font: 500 22px/1.2 "Fredoka Variable", sans-serif } .scenes small { margin-top: auto; padding-top: 14px; font-size: 15px } .scenes button:hover { outline: 3px solid var(--yuzu) }
+.card { background: var(--card); border-radius: 20px; padding: 24px; margin-top: 16px } .ask { font-size: 28px; font-weight: 500 } .card label { display: block; margin-bottom: 6px; color: var(--soft) }
+.card input { width: 100%; min-height: 52px; border: 2px solid var(--line); background: var(--bg); border-radius: 14px; padding: 0 14px; font-size: 20px; margin-bottom: 14px } .verdict { font-weight: 700 } .right, .marks { color: var(--good) } .wrong, .close { color: var(--bad) }
+.deck { list-style: none; padding: 0; margin: 0 } .deck li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line) } .deck small { display: block; color: var(--soft); font-size: 15px }
+fieldset { border: 0; padding: 0; margin: 0 0 18px } legend { padding: 0 0 6px; font-weight: 700 } .seg { display: flex; flex-wrap: wrap; gap: 6px } .seg input { position: absolute; opacity: 0 } .seg span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--card); cursor: pointer } .seg input:checked + span { background: var(--me); border-color: var(--me); color: #fff } .seg input:focus-visible + span { outline: 3px solid var(--yuzu); outline-offset: 2px }
+.brain { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line) } .brain p { margin: 2px 0 0; color: var(--soft) } .brain .chip, .tag { flex: none } .tag { font-weight: 700; color: var(--good) } progress { width: 100%; accent-color: var(--yuzu) }
+.toasts { position: fixed; left: 50%; top: calc(76px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(92vw, 460px); pointer-events: none; z-index: 5 } .toasts p { pointer-events: auto; width: fit-content; margin: 0 auto 8px; background: var(--ink); color: var(--bg); border-radius: 14px; padding: 10px 16px } .toasts button { text-decoration: underline; font-weight: 700; min-height: 32px }
+@media (max-width: 620px) { header { gap: 0 8px } .logo { flex: 1 } nav { order: 3; width: 100%; justify-content: space-between } nav button { padding: 0 12px } .run { font-size: 14px } .capy { width: 96px } .ico { width: 42px } .ico.lang { width: 32px } .send { padding: 0 16px } }
+@media (prefers-reduced-motion: reduce) { .bob { animation: none } }
+
+.shot { margin: 0 0 16px } .shot svg { width: 100%; max-height: 62vh; border-radius: 16px; background: var(--card); display: block } .shot rect { fill: #0b2d2f } .shot text { fill: #fff; font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 700 } .shot .seg { margin-top: 10px } .shot [aria-pressed="true"] { background: var(--me); border-color: var(--me); color: #fff }
+.lines { list-style: none; padding: 0; margin: 6px 0 14px } .lines li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line) } .lines b { display: block; font: 500 21px/1.25 "Fredoka Variable", "Atkinson Hyperlegible", sans-serif } .lines span { color: var(--soft) } .lines .ico:hover, .packs .ico:hover { background: var(--card) }
+.need progress { display: block; margin-top: 12px } .note { color: var(--soft); margin: 0 0 8px }
+.choose { display: grid; gap: 6px; margin: 0 0 18px } .choose label { font-weight: 700 } select { min-height: 48px; max-width: 320px; width: 100%; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); padding: 0 12px }
+.packs { list-style: none; padding: 0; margin: 0 } .packs li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line) } .packs span small { display: block } .packs small { color: var(--soft); font-size: 15px }

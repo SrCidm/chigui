@@ -1,12 +1,11 @@
 {
-  "name": "Chigui — Learn Spanish",
+  "name": "Chigui: learn Spanish",
   "short_name": "Chigui",
-  "description": "Learn Spanish naturally with Chigui, your AI language companion.",
+  "description": "Spanish the way people really say it. Works without internet.",
   "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#1a1a2e",
-  "theme_color": "#FF6B35",
+  "background_color": "#0e5a58",
+  "theme_color": "#0e5a58",
   "lang": "en",
   "icons": [
     {
@@ -22,12 +21,9 @@
       "purpose": "any maskable"
     }
   ],
-  "categories": ["education", "lifestyle"],
-  "screenshots": [
-    {
-      "src": "/screenshots/screen1.png",
-      "sizes": "390x844",
-      "type": "image/png"
-    }
-  ]
+  "categories": [
+    "education",
+    "lifestyle"
+  ],
+  "id": "/"
 }

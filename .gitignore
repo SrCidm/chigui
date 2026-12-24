@@ -37,3 +37,6 @@ Thumbs.db
 .idea/
 *.swp
 .firebase/
+*.tsbuildinfo
+frontend/demo-dist/
+frontend/public/local-worker.js
