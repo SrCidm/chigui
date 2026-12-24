@@ -83,3 +83,17 @@ def test_cors():
     assert "access-control-allow-origin" not in client.options("/api/chat/stream", headers=h).headers
     h["Origin"] = "https://chigui-app.web.app"
     assert client.options("/api/chat/stream", headers=h).headers["access-control-allow-origin"] == "https://chigui-app.web.app"
+
+
+def test_the_published_web_keeps_working(monkeypatch):
+    g = fake("Easy.\n", "» Vale = Okay")
+    monkeypatch.setattr(chat, "stream_reply", g)
+    old = [{"role": "user", "text": "hi", "image": "data:image/png;base64,AAAA"}, {"role": "model", "text": "x" * 5000}] * 20 + [{"role": "user", "text": "what is vale"}]
+    r = client.post("/api/chat", json={"messages": old, "level": "beginner"})
+    assert r.status_code == 200 and r.json() == {"reply": "Easy.\nVale = Okay"}
+    text, history = g.args[:2]
+    assert text == "what is vale" and len(history) == 10 and {h["role"] for h in history} == {"user", "assistant"} and max(len(h["text"]) for h in history) == 1200
+    monkeypatch.setattr(chat, "stream_reply", fake(fail_after=0))
+    assert client.post("/api/chat", json={"messages": old}).status_code == 502
+    app.dependency_overrides.clear()
+    assert client.post("/api/chat", json={"messages": old}).status_code in (401, 403)

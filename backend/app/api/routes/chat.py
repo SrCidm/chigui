@@ -64,3 +64,36 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(get_current_user)):
             log.error("stream cut: %s", type(e).__name__)
 
     return StreamingResponse(body(), media_type="text/plain; charset=utf-8", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+# --- Chigui 1 compatibility -------------------------------------------------
+# The web published before Chigui 2 still calls POST /api/chat and expects {"reply": ...}.
+# Delete this block once the new web is live.
+class OldMessage(BaseModel):
+    role: str
+    text: str = ""
+    image: str | None = None
+
+
+class OldRequest(BaseModel):
+    messages: list[OldMessage] = Field(min_length=1)
+    level: str = "beginner"
+
+
+@router.post("/chat", deprecated=True)
+async def old_chat(req: OldRequest, user: dict = Depends(get_current_user)):
+    last = req.messages[-1]
+    image = decode_image(last.image) if last.image and len(last.image) <= 2_800_000 else None
+    if not limiter.allow(user["uid"]):
+        raise HTTPException(429, "Too many questions. Wait a minute.")
+    history = [{"role": "user" if m.role == "user" else "assistant", "text": m.text[:1200]} for m in req.messages[-11:-1] if m.text.strip()]
+    level = req.level if req.level in ("beginner", "intermediate", "advanced") else "beginner"
+    text = last.text.strip()[:1200] or "What is in this photo?"
+    try:
+        reply = "".join([p async for p in stream_reply(text, history, level, "spain", "English", "", image)])
+    except Exception as e:
+        log.error("model failed: %s", type(e).__name__)
+        raise HTTPException(502, "The model didn't answer.") from None
+    if not reply.strip():
+        raise HTTPException(502, "The model didn't answer.")
+    return {"reply": reply.replace("» ", "")}
