@@ -97,3 +97,55 @@ def test_the_published_web_keeps_working(monkeypatch):
     assert client.post("/api/chat", json={"messages": old}).status_code == 502
     app.dependency_overrides.clear()
     assert client.post("/api/chat", json={"messages": old}).status_code in (401, 403)
+
+
+def test_the_published_web_can_send_any_photo(monkeypatch):
+    g = fake("A sign.")
+    monkeypatch.setattr(chat, "stream_reply", g)
+    chat.limiter = Limiter(100, 100)
+
+    def send(*messages):
+        g.args = None
+        return client.post("/api/chat", json={"messages": list(messages)})
+
+    def photo(raw, text="what is this"):
+        return {"role": "user", "text": text, "image": "data:image/whatever;base64," + base64.b64encode(raw).decode()}
+
+    kinds = {"image/jpeg": b"\xff\xd8\xff\xe0abc", "image/png": b"\x89PNG\r\n\x1a\nabc", "image/webp": b"RIFF\x00\x00\x00\x00WEBPabc", "image/heic": b"\x00\x00\x00\x18ftypheicabc"}
+    for mime, raw in kinds.items():
+        assert send(photo(raw)).status_code == 200 and g.args[6:] == (raw, mime)
+    # Exactly the 5 MB the old web allows
+    big = kinds["image/jpeg"].ljust(5 * 1024 * 1024, b"x")
+    assert send(photo(big)).status_code == 200 and g.args[6] == big
+    # Never dropped in silence
+    assert send(photo(big + b"x" * 500_000)).status_code == 413 and g.args is None
+    assert send(photo(b"GIF89a")).status_code == 422 and g.args is None
+    assert send({"role": "user", "text": "a", "image": "data:image/png;base64,!!"}).status_code == 422
+    # A follow-up still sees the latest photo, and a broken old one doesn't block it
+    after = [{"role": "model", "text": "A sign."}, {"role": "user", "text": "and below?"}]
+    assert send(photo(kinds["image/jpeg"]), photo(kinds["image/png"]), *after).status_code == 200 and g.args[0] == "and below?" and g.args[6:] == (kinds["image/png"], "image/png")
+    assert send(photo(b"GIF89a"), *after).status_code == 200 and g.args[6] is None
+
+
+def test_the_photo_type_reaches_the_model(monkeypatch):
+    import asyncio
+
+    from app.services import gemini
+
+    seen = {}
+
+    async def generate(**k):
+        seen.update(k)
+
+        async def chunks():
+            yield t.SimpleNamespace(text="ok")
+        return chunks()
+
+    monkeypatch.setattr(gemini, "client", t.SimpleNamespace(aio=t.SimpleNamespace(models=t.SimpleNamespace(generate_content_stream=generate))))
+
+    async def run():
+        return [p async for p in gemini.stream_reply("hi", [], "beginner", "spain", image=b"x", mime="image/png")]
+
+    assert asyncio.run(run()) == ["ok"]
+    blob = seen["contents"][-1].parts[-1].inline_data
+    assert (blob.mime_type, blob.data) == ("image/png", b"x")

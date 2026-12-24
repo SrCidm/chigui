@@ -20,11 +20,11 @@ With a photo: say what it is, then read and translate the text in it. For medici
 If you aren't sure, say so. Never invent words, etymologies or regional usage."""
 
 
-async def stream_reply(text: str, history: list[dict], level: str, dialect: str, language: str = "English", facts: str = "", image: bytes | None = None) -> AsyncIterator[str]:
+async def stream_reply(text: str, history: list[dict], level: str, dialect: str, language: str = "English", facts: str = "", image: bytes | None = None, mime: str = "image/jpeg") -> AsyncIterator[str]:
     contents = [types.Content(role="model" if h["role"] == "assistant" else "user", parts=[types.Part(text=h["text"])]) for h in history]
     parts = [types.Part(text=text + (f"\n\n[Phrases already checked, use if relevant: {facts}]" if facts else ""))]
     if image:
-        parts.append(types.Part(inline_data=types.Blob(mime_type="image/jpeg", data=image)))
+        parts.append(types.Part(inline_data=types.Blob(mime_type=mime, data=image)))
     contents.append(types.Content(role="user", parts=parts))
     stream = await client.aio.models.generate_content_stream(
         model=settings.GEMINI_MODEL,
