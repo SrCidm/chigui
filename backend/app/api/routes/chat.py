@@ -69,6 +69,48 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(get_current_user)):
 # --- Chigui 1 compatibility -------------------------------------------------
 # The web published before Chigui 2 still calls POST /api/chat and expects {"reply": ...}.
 # Delete this block once the new web is live.
+OLD_IMAGE_MAX = 7_100_000  # the old web lets through files of 5 MB, which grow by a third in base64
+
+
+def image_type(raw: bytes) -> str | None:
+    """Looks at the bytes: the old web sends any file as it is, and names can lie."""
+    if raw.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "image/webp"
+    if raw[4:8] == b"ftyp" and raw[8:12] in (b"heic", b"heix", b"mif1"):
+        return "image/heic"
+    return None
+
+
+def decode_old_image(data: str) -> tuple[bytes, str]:
+    if len(data) > OLD_IMAGE_MAX:
+        raise HTTPException(413, "That photo is too big. The limit is 5 MB.")
+    try:
+        raw = base64.b64decode(data.split(",", 1)[-1], validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(422, "That image can't be read.") from None
+    mime = image_type(raw)
+    if not mime:
+        raise HTTPException(422, "Use a JPEG, PNG, WebP or HEIC photo.")
+    return raw, mime
+
+
+def old_photo(messages: list["OldMessage"]) -> tuple[bytes | None, str]:
+    """The photo just sent, or the latest one in the conversation, so a follow-up question still sees it."""
+    if messages[-1].image:
+        return decode_old_image(messages[-1].image)
+    for m in reversed(messages[-11:-1]):
+        if m.image:
+            try:
+                return decode_old_image(m.image)
+            except HTTPException:
+                break  # a bad photo from before must not block a new question
+    return None, "image/jpeg"
+
+
 class OldMessage(BaseModel):
     role: str
     text: str = ""
@@ -83,14 +125,14 @@ class OldRequest(BaseModel):
 @router.post("/chat", deprecated=True)
 async def old_chat(req: OldRequest, user: dict = Depends(get_current_user)):
     last = req.messages[-1]
-    image = decode_image(last.image) if last.image and len(last.image) <= 2_800_000 else None
+    image, mime = old_photo(req.messages)
     if not limiter.allow(user["uid"]):
         raise HTTPException(429, "Too many questions. Wait a minute.")
     history = [{"role": "user" if m.role == "user" else "assistant", "text": m.text[:1200]} for m in req.messages[-11:-1] if m.text.strip()]
     level = req.level if req.level in ("beginner", "intermediate", "advanced") else "beginner"
     text = last.text.strip()[:1200] or "What is in this photo?"
     try:
-        reply = "".join([p async for p in stream_reply(text, history, level, "spain", "English", "", image)])
+        reply = "".join([p async for p in stream_reply(text, history, level, "spain", "English", "", image, mime)])
     except Exception as e:
         log.error("model failed: %s", type(e).__name__)
         raise HTTPException(502, "The model didn't answer.") from None
