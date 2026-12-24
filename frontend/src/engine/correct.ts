@@ -41,7 +41,7 @@ const RULES: Rule[] = [
   [b("estoy (?:un |una )?(profesora?|estudiante|médic[oa]|abogad[oa]|ingenier[oa]|camarer[oa]|programadora?|diseñadora?)"), (_, x) => `soy ${x}`, "Your job takes ser, and no un or una."],
   [b("soy (?:un|una) (profesora?|estudiante|médic[oa]|abogad[oa]|ingenier[oa]|camarer[oa]|programadora?|diseñadora?)(?= *[.,!]|$)"), (_, x) => `soy ${x}`, "Jobs go without un or una, unless you add a description: soy un profesor horrible."],
   [b("soy (cansad[oa]|enferm[oa]|perdid[oa]|ocupad[oa]|preocupad[oa]|enfadad[oa]|content[oa]|borrach[oa]|triste|nervios[oa])"), (_, x) => `estoy ${x}`, "How you feel right now takes estar."],
-  [b("puedo tener (un|una|el|la)"), (_, d) => `¿me pones ${d}`, "Understood, but it's English word for word. At a bar: ¿me pones…? in Spain, ¿me da…? in Mexico."],
+  [b("puedo tener (un|una|el|la)"), (_, d) => `¿me pones ${d}`, "Understood, but it's English word for word. At a bar: ¿me pones…? in Spain, ¿me da…? in Latin America."],
 ];
 const QW: Record<string, string> = { como: "cómo", que: "qué", donde: "dónde", cuando: "cuándo", cuanto: "cuánto", cuantos: "cuántos", cuantas: "cuántas", quien: "quién", cual: "cuál" };
 const nouns = new Map(WORDS.filter((w) => w.noun && !w.es.includes(" ")).map((w) => [w.es, w]));

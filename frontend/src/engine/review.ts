@@ -1,10 +1,11 @@
+import type { Lang } from "../world/langs";
 import { distance, loose, norm } from "./text";
 
-export interface Card { es: string; en: string; due: number; gap: number; ease: number; seen: number; lapses: number }
+export interface Card { es: string; en: string; lang?: Lang; due: number; gap: number; ease: number; seen: number; lapses: number }
 const DAY = 86_400_000;
 export type Grade = "again" | "good" | "easy";
 
-export const newCard = (es: string, en: string, now = Date.now()): Card => ({ es, en, due: now, gap: 0, ease: 2.3, seen: 0, lapses: 0 });
+export const newCard = (es: string, en: string, now = Date.now(), lang?: Lang): Card => ({ es, en, ...(lang && lang !== "es" ? { lang } : {}), due: now, gap: 0, ease: 2.3, seen: 0, lapses: 0 });
 /** SM-2 family, trimmed to three buttons. */
 export function grade(c: Card, g: Grade, now = Date.now()): Card {
   if (g === "again") return { ...c, seen: c.seen + 1, lapses: c.lapses + 1, gap: 0, ease: Math.max(1.4, c.ease - 0.2), due: now + 60_000 };
@@ -21,6 +22,7 @@ export function checkAnswer(given: string, want: string): "right" | "marks" | "c
   if (strip(given) === strip(want)) return "right";
   if (loose(given) === loose(want)) return "marks";
   const w = norm(want);
+  if (w.length < 2) return "wrong";
   return distance(loose(given), loose(want), 2) <= (w.length > 12 ? 2 : w.length > 5 ? 1 : 0) ? "close" : "wrong";
 }
 export const STARTERS: [string, string][] = [

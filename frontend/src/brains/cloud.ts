@@ -1,3 +1,4 @@
+import { NAMES } from "../world/langs";
 import type { Ask } from "./shared";
 
 /** Optional. Nothing in the app waits for this file: if it fails, the on-device answer is already on screen. */
@@ -33,7 +34,7 @@ export async function* askCloud(q: Ask): AsyncGenerator<string> {
   try {
     const r = await fetch(`${env.api}/api/chat/stream`, {
       method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ text: q.text, history: q.history, level: q.level, dialect: q.dialect, facts: q.facts, image: q.image }),
+      body: JSON.stringify({ text: q.text, history: q.history, level: q.level, dialect: q.dialect, language: NAMES[q.my].en, facts: q.facts, image: q.image }),
     });
     if (!r.ok || !r.body) throw new Error(`http-${r.status}`);
     const rd = r.body.pipeThrough(new TextDecoderStream()).getReader();

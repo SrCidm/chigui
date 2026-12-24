@@ -4,15 +4,15 @@ import { distance, loose, norm } from "./text";
 import type { Dialect } from "./types";
 
 export interface Word { en: string[]; es: string; kind: string; note?: string; noun: boolean; fem: boolean; el: boolean; person: boolean }
-export interface Phrase { en: string[]; es: string; mx?: string; note?: string; tags: string[] }
+export interface Phrase { en: string[]; es: string; la?: string; note?: string; tags: string[] }
 
 export const WORDS: Word[] = LEXICON_SRC.trim().split("\n").map((l) => {
   const [en, es, k, note] = l.split("|"), kind = k.replace("!", "");
   return { en: en.split("/"), es, kind, note, noun: /^[mf]/.test(kind), fem: kind[0] === "f", el: kind === "fe", person: k.includes("!") };
 });
 export const PHRASES: Phrase[] = PHRASES_SRC.trim().split("\n").map((l) => {
-  const [en, es, mx, note, tags] = l.split("|");
-  return { en: en.split(" = "), es, mx: mx || undefined, note: note || undefined, tags: tags.split(" ") };
+  const [en, es, la, note, tags] = l.split("|");
+  return { en: en.split(" = "), es, la: la || undefined, note: note || undefined, tags: tags.split(" ") };
 });
 
 const CONTRACT: [RegExp, string][] = [
@@ -28,7 +28,7 @@ export function enKey(s: string) {
 const phraseEn = new Map<string, Phrase>(), phraseEs = new Map<string, Phrase>(), wordEn = new Map<string, Word>(), wordEs = new Map<string, Word[]>();
 for (const p of PHRASES) {
   for (const e of p.en) if (!phraseEn.has(enKey(e))) phraseEn.set(enKey(e), p);
-  for (const s of [p.es, p.mx]) if (s && !phraseEs.has(loose(s))) phraseEs.set(loose(s), p);
+  for (const s of [p.es, p.la]) if (s && !phraseEs.has(loose(s))) phraseEs.set(loose(s), p);
 }
 for (const w of WORDS) {
   for (const e of w.en) if (!wordEn.has(enKey(e))) wordEn.set(enKey(e), w);
@@ -86,7 +86,7 @@ export function findPhraseEs(s: string): Phrase | null {
   for (const [e, p] of phraseEs) if (distance(k, e, 1) <= 1) return p;
   return null;
 }
-export const variant = (p: Phrase, d: Dialect) => (d === "mexico" && p.mx ? p.mx : p.es);
+export const variant = (p: Phrase, d: Dialect) => (d === "latam" && p.la ? p.la : p.es);
 
 /** Best phrases that share meaningful words with the question. Used for suggestions and to ground the on-device model. */
 const STOP = new Set("a an the i you he she it we they is are am do does to of in on at for and or my your me how what say spanish can that this with".split(" "));

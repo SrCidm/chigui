@@ -1,5 +1,5 @@
 /**
- * english = alias = alias | spanish (Spain or neutral) | mexico variant or empty | note or empty | tags
+ * english = alias = alias | spanish (Spain, or everywhere) | Latin America if different, or empty | note or empty | tags
  * tags: slang, basic, food, travel, feel, social
  */
 export const PHRASES_SRC = `
@@ -11,7 +11,7 @@ goodbye = bye|Adiós||Hasta luego sounds friendlier, even if you never see them 
 see you later = see you|Hasta luego|Nos vemos||basic
 see you tomorrow|Hasta mañana|||basic
 how are you = how are you doing|¿Cómo estás?||With strangers and older people: ¿cómo está?|basic
-what's up = how's it going = what is up = sup|¿Qué tal?|¿Qué onda?|¿Qué pasa, tío? among friends in Spain.|basic slang
+what's up = how's it going = what is up = sup|¿Qué tal?|¿Cómo va?|¿Qué pasa, tío? among friends in Spain. Mexico: ¿qué onda? Colombia: ¿qué más?|basic slang
 i'm fine = i am fine = i'm good = i'm doing well|Estoy bien||Never estoy bueno, which means I'm hot.|basic
 nice to meet you = pleased to meet you|Encantado|Mucho gusto|Encantada if you are a woman.|basic
 thank you = thanks|Gracias|||basic
@@ -26,7 +26,7 @@ i don't understand|No entiendo|||basic
 i don't know|No lo sé|No sé|Ni idea is the casual one.|basic
 do you speak english|¿Hablas inglés?|||basic travel
 i speak a little spanish|Hablo un poco de español|||basic
-can you repeat that = can you repeat = say that again|¿Puedes repetir?|¿Mande?||basic
+can you repeat that = can you repeat = say that again|¿Puedes repetir?|¿Puede repetir?|Mexico: ¿mande?|basic
 more slowly please = slower please = speak slower|Más despacio, por favor|||basic
 what does that mean|¿Qué significa eso?|||basic
 how do you say that in spanish|¿Cómo se dice eso en español?|||basic
@@ -65,19 +65,19 @@ i'm excited = i am excited|Tengo muchas ganas||Never estoy excitado, unless you 
 i'm looking forward to it = i can't wait|Tengo muchas ganas|||feel
 i'm bored = i am bored|Me aburro||Estoy aburrido works. Soy aburrido says you are boring.|feel
 i'm exhausted = i'm knackered = i'm dead tired = i'm really tired|Estoy hecho polvo|Estoy muerto|Hecha polvo if you are a woman.|slang feel
-i'm broke = i am broke = i have no money|Estoy sin blanca|Ando sin lana|Also: no tengo un duro, from an old coin.|slang
+i'm broke = i am broke = i have no money|Estoy sin blanca|Ando sin plata|Also in Spain: no tengo un duro, from an old coin. Mexico: ando sin lana.|slang
 where is the nearest pharmacy|¿Dónde está la farmacia más cercana?|||travel
-i'm hungover = i am hungover = i have a hangover|Tengo resaca|Estoy crudo||slang feel
+i'm hungover = i am hungover = i have a hangover|Tengo resaca||Mexico: estoy crudo. Colombia: estoy enguayabado. Venezuela: estoy enratonado.|slang feel
 i don't feel well = i feel sick|No me encuentro bien|No me siento bien||feel travel
 i'm joking = i'm kidding = just kidding|Es broma|||social
 i don't care|Me da igual||Ruder: me importa un pimiento.|slang
-i don't feel like it|No me apetece|No se me antoja||social
+i don't feel like it|No me apetece|No tengo ganas|Mexico: no se me antoja.|social
 i'm fed up = i've had enough|Estoy harto||Harta if you are a woman.|feel
 don't worry|No te preocupes|||social
 calm down = relax|Tranquilo|Cálmate|Tranquila to a woman.|social
 hurry up|¡Date prisa!|¡Apúrate!||social
 let's go|¡Vamos!|¡Vámonos!||basic
-come on|¡Venga!|¡Ándale!|Venga is also how Spaniards end phone calls.|slang
+come on|¡Venga!|¡Dale!|Venga is also how Spaniards end phone calls. Mexico: ¡ándale!|slang
 wait a moment = one moment = just a moment = hold on|Un momento|||basic
 be careful = watch out|¡Cuidado!|||travel
 help|¡Socorro!|¡Auxilio!||travel
@@ -89,8 +89,8 @@ where is the bathroom = where's the bathroom = where is the toilet = where's the
 where is the station|¿Dónde está la estación?|||travel
 how do i get to|¿Cómo llego a…?|||travel
 is it far|¿Está lejos?|||travel
-turn left|Gira a la izquierda|Da vuelta a la izquierda||travel
-turn right|Gira a la derecha|Da vuelta a la derecha||travel
+turn left|Gira a la izquierda|Dobla a la izquierda||travel
+turn right|Gira a la derecha|Dobla a la derecha||travel
 go straight = go straight on|Sigue todo recto|Sigue derecho||travel
 a ticket to|Un billete para…|Un boleto para…||travel
 i have a reservation = i have a booking|Tengo una reserva|Tengo una reservación||travel
@@ -112,46 +112,46 @@ i'm full = i am full|Estoy lleno||Llena if you are a woman.|food
 what time is it|¿Qué hora es?|||basic
 i agree|Estoy de acuerdo|||social
 of course|Claro|||basic
-really|¿En serio?|¿Neta?||slang
-no way = you're kidding|¡Qué dices!|¡No manches!||slang
+really|¿En serio?||Mexico: ¿neta?|slang
+no way = you're kidding|¡Qué dices!|¡No puede ser!|Mexico: ¡no manches!|slang
 what a shame = that's a shame = what a pity|Qué pena|Qué lástima||social
-how cool = that's cool = cool = awesome = that's awesome = that's great|¡Qué guay!|¡Qué padre!|Colombia and Venezuela: ¡qué chévere! Argentina: ¡qué copado!|slang
-it's amazing = that's amazing = it's fucking awesome = that's badass|¡Es la leche!|¡Está poca madre!|Literally: it's the milk. Colloquial.|slang
-okay = ok = alright|Vale|Sale|Vale means okay, got it, deal and stop. Often twice in a row.|slang basic
-dude = bro = mate = buddy = man|Tío|Güey|Tía to a woman. Argentina: che, boludo. Colombia: parce. Venezuela: pana.|slang
-friends = my friends = the lads = my crew|Los colegas|Los cuates||slang
-to party = going out = to go out partying|Salir de fiesta|Ir de antro||slang
-let's have a drink = let's go for a drink = want to grab a drink|¿Tomamos algo?|¿Vamos por unas chelas?||slang social
+how cool = that's cool = cool = awesome = that's awesome = that's great|¡Qué guay!|¡Qué chévere!|Mexico: ¡qué padre! Argentina: ¡qué copado! Colombia: ¡qué bacano!|slang
+it's amazing = that's amazing = it's fucking awesome = that's badass|¡Es la leche!|¡Está buenísimo!|The Spanish one is literally: it's the milk. Mexico, vulgar: ¡está poca madre!|slang
+okay = ok = alright|Vale|Está bien|Vale means okay, got it, deal and stop. Often twice in a row. Mexico: sale. Colombia and Argentina: dale.|slang basic
+dude = bro = mate = buddy = man|Tío|Amigo|Tía to a woman. Mexico: güey. Argentina: che, boludo. Colombia: parce. Venezuela: pana. Chile: weón, which is vulgar.|slang
+friends = my friends = the lads = my crew|Los colegas|Los amigos|Mexico: los cuates. Venezuela: los panas.|slang
+to party = going out = to go out partying|Salir de fiesta|Ir de fiesta|Colombia and Venezuela: ir de rumba. Mexico: ir de antro.|slang
+let's have a drink = let's go for a drink = want to grab a drink|¿Tomamos algo?|¿Vamos por unas cervezas?|Mexico: ¿vamos por unas chelas?|slang social
 what are you up to = what are you doing|¿Qué haces?|||social
 are you free tonight = are you free later|¿Estás libre esta noche?|||social
-i'm on my way = on my way = i'm coming|Voy para allá|Ahí voy|When someone calls you: ya voy. Never vengo.|social
+i'm on my way = on my way = i'm coming|Voy para allá|Ya voy para allá|When someone calls you: ya voy. Never vengo.|social
 i'm late = sorry i'm late|Llego tarde|||social
 it doesn't matter = never mind|No importa|||social
 it's up to you|Como quieras|||social
 it depends|Depende|||social
 that sucks = it sucks|Qué mierda|Qué mala onda|Vulgar. Milder: qué rollo.|slang
-what a mess|Vaya lío|Qué desmadre||slang
-it's a piece of cake = it's easy = piece of cake|Está chupado|Está papita|Literally: it's sucked.|slang
-that's bullshit = bullshit|Eso es una chorrada|Son puras mamadas|The Mexican one is vulgar.|slang
+what a mess|Vaya lío|Qué lío|Mexico: qué desmadre.|slang
+it's a piece of cake = it's easy = piece of cake|Está chupado|Es pan comido|The Spanish one is literally: it's sucked.|slang
+that's bullshit = bullshit|Eso es una chorrada|Son puras mentiras|Mexico, vulgar: son puras mamadas.|slang
 shut up|Cállate||Rude. With friends in disbelief: ¡anda ya!|slang
 leave me alone|Déjame en paz|||social
-damn = shit|¡Joder!|¡Chale!|Joder is vulgar and every Spaniard says it hourly.|slang
-i screwed up = i messed up|La he cagado|La regué|Vulgar in Spain. Milder: he metido la pata.|slang
+damn = shit|¡Joder!|¡Carajo!|Both are vulgar. Every Spaniard says joder hourly.|slang
+i screwed up = i messed up|La he cagado|Metí la pata|The one from Spain is vulgar. Milder there: he metido la pata. Mexico: la regué.|slang
 i put my foot in it|He metido la pata|Metí la pata|Literally: I put the paw in.|slang
 i'm freaking out|Estoy flipando|Estoy alucinando||slang
-he's crazy = you're crazy = you are crazy|Estás como una cabra|Estás loco|Literally: you are like a goat.|slang
+he's crazy = you're crazy = you are crazy|Estás como una cabra|Está loco|Literally: like a goat.|slang
 it's raining cats and dogs = it's pouring|Está lloviendo a cántaros|||social
-once in a blue moon|De Pascuas a Ramos|Cada venida de obispo||slang
+once in a blue moon|De Pascuas a Ramos|Cada muerte de obispo|Literally: every time a bishop dies.|slang
 to stand someone up = he stood me up = she stood me up|Dejar plantado|||slang
 to have a sweet tooth = i have a sweet tooth|Soy muy goloso||Golosa if you are a woman.|food
 to pull an all nighter|Pasar la noche en vela|||slang
 i'm going to bed|Me voy a la cama|||social
 sweet dreams|Que sueñes con los angelitos|||feel
-long time no see|¡Cuánto tiempo!|¡Dichosos los ojos!||social
+long time no see|¡Cuánto tiempo!|¡Tanto tiempo!||social
 make yourself at home|Estás en tu casa|||social
 what do you think|¿Qué te parece?||For an opinion: ¿qué opinas?|social
 i have no idea = no idea = no clue|Ni idea||Stronger: no tengo ni puñetera idea.|slang
-i work from home|Teletrabajo|Hago home office||social
+i work from home|Teletrabajo|Trabajo desde casa||social
 i'm learning spanish = i am learning spanish|Estoy aprendiendo español|||basic
 how do you spell it|¿Cómo se escribe?|||basic
 the wifi password = what's the wifi password = what is the wifi password|¿Cuál es la clave del wifi?||Wifi is said güifi in Spain and guaifai in Mexico.|travel

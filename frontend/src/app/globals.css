@@ -8,7 +8,7 @@
 * { box-sizing: border-box; min-width: 0 }
 html, body { height: 100%; margin: 0 }
 body { background: var(--bg); color: var(--ink); font: 17px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif; overflow: hidden }
-button, input { font: inherit; color: inherit } button { cursor: pointer; border: 0; background: none }
+button, input, select { font: inherit; color: inherit } button { cursor: pointer; border: 0; background: none }
 button:disabled { cursor: default; opacity: .6 }
 :focus-visible { outline: 3px solid var(--yuzu); outline-offset: 2px }
 h1, h2, .logo, .ask, .es { font-family: "Fredoka Variable", "Atkinson Hyperlegible", sans-serif; line-height: 1.15; text-wrap: balance }
@@ -21,7 +21,7 @@ nav button { min-height: 44px; padding: 0 14px; border-radius: 22px; color: #d5e
 .count { background: var(--yuzu); color: #2a1c00; border-radius: 10px; padding: 1px 7px; margin-left: 6px; font-size: 14px; font-weight: 700 } .run { margin-left: auto; font-size: 15px }
 
 main { flex: 1; overflow-y: auto; overscroll-behavior: contain } .log, .page { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px }
-.chat { padding-bottom: 64px } .end { height: 8px }
+.chat { padding-bottom: 96px } .msg.me { scroll-margin-top: 16px } .end { height: 8px }
 .hello { padding-top: 4vh } .hello p { font-size: 19px; max-width: 34em; color: var(--soft) }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center } .opts { margin-top: 14px }
 .chip { min-height: 44px; padding: 8px 16px; border-radius: 22px; background: var(--card); border: 1.5px solid var(--line); display: inline-flex; align-items: center; gap: 8px; text-align: left }
@@ -56,3 +56,9 @@ fieldset { border: 0; padding: 0; margin: 0 0 18px } legend { padding: 0 0 6px; 
 .toasts { position: fixed; left: 50%; top: calc(76px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(92vw, 460px); pointer-events: none; z-index: 5 } .toasts p { pointer-events: auto; width: fit-content; margin: 0 auto 8px; background: var(--ink); color: var(--bg); border-radius: 14px; padding: 10px 16px } .toasts button { text-decoration: underline; font-weight: 700; min-height: 32px }
 @media (max-width: 620px) { header { gap: 0 8px } .logo { flex: 1 } nav { order: 3; width: 100%; justify-content: space-between } nav button { padding: 0 12px } .run { font-size: 14px } .capy { width: 96px } .ico { width: 42px } .ico.lang { width: 32px } .send { padding: 0 16px } }
 @media (prefers-reduced-motion: reduce) { .bob { animation: none } }
+
+.shot { margin: 0 0 16px } .shot svg { width: 100%; max-height: 62vh; border-radius: 16px; background: var(--card); display: block } .shot rect { fill: #0b2d2f } .shot text { fill: #fff; font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 700 } .shot .seg { margin-top: 10px } .shot [aria-pressed="true"] { background: var(--me); border-color: var(--me); color: #fff }
+.lines { list-style: none; padding: 0; margin: 6px 0 14px } .lines li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line) } .lines b { display: block; font: 500 21px/1.25 "Fredoka Variable", "Atkinson Hyperlegible", sans-serif } .lines span { color: var(--soft) } .lines .ico:hover, .packs .ico:hover { background: var(--card) }
+.need progress { display: block; margin-top: 12px } .note { color: var(--soft); margin: 0 0 8px }
+.choose { display: grid; gap: 6px; margin: 0 0 18px } .choose label { font-weight: 700 } select { min-height: 48px; max-width: 320px; width: 100%; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); padding: 0 12px }
+.packs { list-style: none; padding: 0; margin: 0 } .packs li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line) } .packs span small { display: block } .packs small { color: var(--soft); font-size: 15px }

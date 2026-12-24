@@ -14,9 +14,9 @@ let tick = 0;
 const pick = <X,>(a: X[], c: Ctx) => a[(c.seed ?? tick++) % a.length];
 
 function phraseBlocks(p: Phrase, c: Ctx): Block[] {
-  const main = variant(p, c.dialect), other = main === p.es ? p.mx : p.es;
+  const main = variant(p, c.dialect), other = main === p.es ? p.la : p.es;
   const out: Block[] = [{ t: "say", es: main, en: pretty(p.en[0], p.es) }];
-  if (other) out.push(T(`In ${main === p.es ? "Mexico" : "Spain"}: ${other}`));
+  if (other) out.push(T(`In ${main === p.es ? "Latin America" : "Spain"}: ${other}`));
   if (p.note) out.push(T(p.note));
   return out;
 }
@@ -103,7 +103,7 @@ function checkSpanish(q: string, c: Ctx): Reply {
 function scene(q: string, c: Ctx): Reply {
   const st = c.scene!, sc = SCENES.find((s) => s.id === st.id)!, turn = sc.turns[st.turn], n = norm(q);
   if (/^(exit|quit|stop|leave|salir|end scene)$/.test(n)) return { ...yes(T("Scene over. We can pick it up another day."), opt(["Start again", `scene ${sc.id}`], ["Other scenes", "scenes"])), scene: null };
-  const mx = c.dialect === "mexico" && turn.sampleMx, sample = mx || turn.sample;
+  const sample = (c.dialect === "latam" && turn.sampleLa) || turn.sample;
   if (/^(help|hint|ayuda|pista)$/.test(n)) return { ...yes(T(turn.goal), { t: "say", es: sample }), scene: st };
   const { fixed, fixes } = correct(q), hit = turn.accept.some((r) => r.test(n) || r.test(loose(q)));
   const notes: Block[] = fixes.slice(0, 2).map((f) => ({ t: "fix", ...f }));

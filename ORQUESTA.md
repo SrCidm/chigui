@@ -39,9 +39,23 @@ Solo cuando yo escriba «publica», despliega a producción.
 
 **Apruebas si:** abre en modo avión en tu móvil y tus chats antiguos siguen ahí.
 
-## Fase 3: medir la IA dentro del dispositivo
+## Fase 3: fotos e idiomas en móviles de verdad
 
-Es lo único que no se ha podido probar todavía, porque necesita una tarjeta gráfica real.
+En el ordenador de pruebas funciona. Falta verlo en teléfonos reales y con fotos reales.
+
+```text
+Vamos a medir la traducción y el lector de fotos en dispositivos reales. Lee CLAUDE.md.
+1. Pídeme 30 fotos mías: cartas, carteles, horarios, etiquetas y tickets, algunas torcidas, con poca luz o reflejos. Guárdalas fuera de git.
+2. Escribe a mano, conmigo, el texto correcto de cada una. Mide palabras bien leídas y tiempo en mi Android y en un iPhone.
+3. Compara el lector actual (PP-OCRv6 tiny) con el small, que pesa unas cinco veces más. Quédate con el pequeño salvo que falle mucho más.
+4. Haz 20 frases por idioma en los dos sentidos y pasa las del español por revisor-espanol. Lo que el traductor lea al pie de la letra va a signs.ts con su test.
+5. Prueba: descarga cortada a la mitad, móvil sin espacio, modo avión y tres idiomas seguidos.
+6. Copia los modelos a un almacenamiento nuestro, con los mismos SHA-256, y añádelo como primer origen en packs.ts. Dime antes cuánto costaría.
+```
+
+## Fase 4: medir la IA dentro del dispositivo
+
+Sigue sin probarse, porque necesita una tarjeta gráfica real.
 
 ```text
 Evalúa los dos modelos locales de frontend/src/brains/device.ts en este equipo, con Chrome y GPU real.
@@ -53,7 +67,7 @@ Evalúa los dos modelos locales de frontend/src/brains/device.ts en este equipo,
 No cambies código hasta que yo elija.
 ```
 
-## Fase 4: triplicar lo que sabe sin red
+## Fase 5: triplicar lo que sabe sin red
 
 Es la fase que más mejora la app. Repítela por temas.
 
@@ -66,9 +80,9 @@ Amplía el contenido del motor. Tema de esta tanda: [TRABAJO / SALIR DE NOCHE / 
 5. Escribe 40 preguntas como las haría un angloparlante real, con faltas. Dame el porcentaje resuelto antes y después.
 ```
 
-## Fase 5: lo que ya merece la pena cuando haya usuarios
+## Fase 6: lo que ya merece la pena cuando haya usuarios
 
 - **Copia entre dispositivos:** opcional, con Firestore y las reglas que ya tienes. Sin cuenta, todo sigue igual.
 - **Voz sin red:** reconocimiento local con Whisper pequeño para los navegadores que no lo traen.
 - **Google Play:** la app web empaquetada, sin reescribir nada.
-- **Preguntas falladas:** guardarlas en el dispositivo y dejar que la persona te las envíe si quiere. Es la mejor lista de tareas para la fase 4.
+- **Preguntas falladas:** guardarlas en el dispositivo y dejar que la persona te las envíe si quiere. Es la mejor lista de tareas para la fase 5.

@@ -1,8 +1,9 @@
 import type { Block, Dialect, Level } from "../engine/types";
+import type { Lang } from "../world/langs";
 import type { Msg } from "../lib/state";
 
 export interface Turn { role: "user" | "assistant"; text: string }
-export interface Ask { text: string; history: Turn[]; dialect: Dialect; level: Level; facts: string; image?: string; signal: AbortSignal }
+export interface Ask { text: string; history: Turn[]; dialect: Dialect; my: Lang; level: Level; facts: string; image?: string; signal: AbortSignal }
 
 /** Models write Spanish on lines that start with "»", so it can be spoken and saved like any other answer. */
 export function toBlocks(text: string): Block[] {

@@ -3,19 +3,21 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/build-sw.mjs",
+    "dev": "node scripts/build-worker.mjs && next dev",
+    "build": "node scripts/build-worker.mjs && next build && node scripts/build-sw.mjs",
     "preview": "bunx serve dist -l 3000",
     "test": "bun test",
     "typecheck": "tsc --noEmit",
     "deploy": "bun run test && bun run build && firebase deploy --only hosting"
   },
   "dependencies": {
+    "@anylang/bergamot-wasm": "1.0.0",
     "@fontsource-variable/fredoka": "^5",
     "@fontsource/atkinson-hyperlegible": "^5",
     "@mlc-ai/web-llm": "0.2.89",
     "firebase": "^10.12.2",
     "next": "14.2.35",
+    "onnxruntime-web": "1.31.1",
     "react": "^18",
     "react-dom": "^18"
   },
@@ -24,6 +26,7 @@
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "esbuild": "^0.28.2",
     "typescript": "^5"
   }
 }

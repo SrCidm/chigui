@@ -1,4 +1,5 @@
 import type { WebWorkerMLCEngine } from "@mlc-ai/web-llm";
+import { NAMES } from "../world/langs";
 import type { Ask } from "./shared";
 
 /** Optional open model that runs on the learner's own graphics card. Downloaded once, then it needs no network. */
@@ -28,7 +29,7 @@ export async function install(id: string, onProgress: (p: number, text: string) 
 export async function unload() { try { await engine?.unload(); } catch {} worker?.terminate(); engine = null; worker = null; loaded = ""; }
 export async function remove(id: string) { await unload(); const { deleteModelAllInfoInCache } = await import("@mlc-ai/web-llm"); await deleteModelAllInfoInCache(id); }
 
-const system = (q: Ask) => `You are Chigui, a laid-back capybara who teaches ${q.dialect === "mexico" ? "Mexican" : q.dialect === "spain" ? "European" : "neutral"} Spanish to a ${q.level} English speaker. Answer in English, in at most 60 words. Dry humour, no lectures.
+const system = (q: Ask) => `You are Chigui, a laid-back capybara who teaches ${q.dialect === "latam" ? "Latin American" : "European"} Spanish and helps with any language. The learner speaks ${NAMES[q.my].en}. Answer in ${NAMES[q.my].en}, in at most 60 words. Dry humour, no lectures.
 Write every Spanish example on its own line, like this:
 » Tengo hambre = I'm hungry
 If you are not sure, say so.${q.facts ? `\nChecked phrases you can rely on: ${q.facts}` : ""}`;

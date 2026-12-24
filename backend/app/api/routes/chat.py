@@ -26,7 +26,8 @@ class ChatRequest(BaseModel):
     text: str = Field(min_length=1, max_length=1200)
     history: list[Turn] = Field(default=[], max_length=12)
     level: Literal["beginner", "intermediate", "advanced"] = "beginner"
-    dialect: Literal["spain", "mexico", "neutral"] = "spain"
+    dialect: Literal["spain", "latam"] = "spain"
+    language: Literal["Spanish", "English", "French", "German", "Italian", "Portuguese", "Russian", "Arabic", "Chinese", "Japanese", "Korean"] = "English"
     facts: str = Field(default="", max_length=1500)
     image: str | None = Field(default=None, max_length=2_800_000)  # about 2 MB of JPEG
 
@@ -47,7 +48,7 @@ async def chat_stream(req: ChatRequest, user: dict = Depends(get_current_user)):
     image = decode_image(req.image) if req.image else None
     if not limiter.allow(user["uid"]):
         raise HTTPException(429, "Too many questions. Wait a minute.")
-    pieces = stream_reply(req.text, [t.model_dump() for t in req.history], req.level, req.dialect, req.facts, image)
+    pieces = stream_reply(req.text, [t.model_dump() for t in req.history], req.level, req.dialect, req.language, req.facts, image)
     try:
         first = await anext(pieces)
     except Exception as e:  # StopAsyncIteration included: an empty answer is a failure too

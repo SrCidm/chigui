@@ -1,7 +1,7 @@
 export interface Turn {
   /** What the other person says. */ es: string; en: string;
   /** What the learner should try to do. */ goal: string;
-  sample: string; sampleMx?: string;
+  sample: string; sampleLa?: string;
   /** Matched against the normalised reply. Any hit counts. */ accept: RegExp[];
 }
 export interface Scene { id: string; title: string; who: string; intro: string; level: 1 | 2 | 3; turns: Turn[]; end: string }
@@ -10,7 +10,7 @@ export const SCENES: Scene[] = [
   { id: "bar", title: "Order at a tapas bar", who: "Paco, behind the bar", level: 1, intro: "It's loud, the floor is sticky and Paco has no time.",
     end: "Paco shouts «¡gracias, chavales!» and rings the tip bell. You can feed yourself in Spanish.",
     turns: [
-      { es: "¡Buenas! ¿Qué te pongo?", en: "Hi! What can I get you?", goal: "Order a drink.", sample: "Hola, ¿me pones una caña?", sampleMx: "Hola, ¿me da una cerveza?", accept: [/\b(cana|cerveza|agua|vino|cafe|refresco|zumo|jugo|coca|tinto|chela|copa|clara|te)\b/] },
+      { es: "¡Buenas! ¿Qué te pongo?", en: "Hi! What can I get you?", goal: "Order a drink.", sample: "Hola, ¿me pones una caña?", sampleLa: "Hola, ¿me da una cerveza?", accept: [/\b(cana|cerveza|agua|vino|cafe|refresco|zumo|jugo|coca|tinto|chela|copa|clara|te)\b/] },
       { es: "Marchando. ¿Y para picar?", en: "Coming up. And a bite to eat?", goal: "Order some food, or ask what he recommends.", sample: "¿Qué me recomiendas?", accept: [/recomiend/, /\b(tortilla|jamon|queso|croquetas?|patatas|bravas|aceitunas|pan|racion|tapa|tapas|bocadillo|calamares|gambas|ensalada|nada)\b/] },
       { es: "La tortilla está de muerte. ¿Con cebolla o sin cebolla?", en: "The omelette is to die for. With or without onion?", goal: "Choose. Wars have started over this.", sample: "Con cebolla, por favor.", accept: [/\b(con|sin)\b/] },
       { es: "¡Bien dicho! ¿Algo más?", en: "Well said! Anything else?", goal: "Say no thanks, and ask for the bill.", sample: "Nada más, gracias. ¿Me cobras?", accept: [/\b(nada|no|cuenta|cobras?|otra|otro|debo)\b/] },
