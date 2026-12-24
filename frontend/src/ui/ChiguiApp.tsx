@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { grounding, respond } from "../engine/respond";
 import { SCENES } from "../engine/data/scenes";
 import { download } from "../brains/packs";
@@ -19,7 +19,7 @@ import { canListen, hush, listen, speak } from "../lib/voice";
 import Blocks, { type Acts, type Need } from "./Blocks";
 import Capybara from "./Capybara";
 import Review from "./Review";
-import SettingsPage from "./SettingsPage";
+const SettingsPage = lazy(() => import("./SettingsPage")); // kept offline by the service worker, like everything else
 
 const DEMO = process.env.NEXT_PUBLIC_DEMO === "1";
 type Tab = "talk" | "scenes" | "review" | "settings";
@@ -188,7 +188,7 @@ export default function ChiguiApp() {
       {tab === "scenes" && <main className="scroll"><section className="page"><h1>{S.pick}</h1><p>{S.pickSub}</p>
         <ul className="scenes">{SCENES.map((s) => <li key={s.id}><button onClick={() => play(s.id)}><b>{s.title}</b><span>{s.who}</span><small>{S.levels[s.level]}{st.doneScenes.includes(s.id) ? `, ${S.done}` : ""}</small></button></li>)}</ul></section></main>}
       {tab === "review" && <main className="scroll"><Review S={S} my={set.my} deck={st.deck} setDeck={(f) => patch((x) => ({ ...x, deck: f(x.deck) }))} say={say} practised={practised} /></main>}
-      {tab === "settings" && <main className="scroll"><SettingsPage S={S} state={st} set={settings} replace={(s) => setSt(s)} offline={offline && S.offline} lastMs={lastMs} /></main>}
+      {tab === "settings" && <main className="scroll"><Suspense><SettingsPage S={S} state={st} set={settings} replace={(s) => setSt(s)} offline={offline && S.offline} lastMs={lastMs} /></Suspense></main>}
       <div className="toasts" role="status">{update && <p>{S.update} <button onClick={() => { navigator.serviceWorker.addEventListener("controllerchange", () => location.reload(), { once: true }); update.postMessage("update"); }}>{S.updateGo}</button></p>}{toast && <p>{toast}</p>}</div>
     </div>
   );
